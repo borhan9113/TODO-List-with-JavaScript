@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <!-- links -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200..1000&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" /> 
+    
+    <style>
+        body{
+            background-color: rgb(30, 0, 77);
+            font-family: 'Cairo', sans-serif;
+        }
+        .task{
+            display: flex;
+            background-color: white;
+            padding: 4px;
+            border-bottom: solid black 1px;
+            transition: box-shadow 0.3s ease-in-out;
+        }
+        .done{
+            background-color: rgb(158, 253, 160);
+        }
+        .task-table{
+            background-color: White;
+            width: 60%;
+            /* height: 500px; */
+            margin-top: 130px;
+        }
+        .task:hover{
+            box-shadow: 0px 3px 15px rgba(97, 97, 97, 0.83) ;
+        }
+        button{
+            border: none;
+            font-size: 20px;
+            box-shadow: 0px 3px 5px rgba(186, 168, 168, 0.38) ;
+        }
+        button.circular{
+            width:40px ;
+            height:40px ;
+            border-radius:50% ;
+            line-height: 0px;
+        }
+    
+    </style>
+</head>
+<body>
+    
+    <div style="direction: rtl">
+        <!-- center div -->
+        <div style="justify-content: center; align-items:center; display: flex">
+            <!-- tasks table -->
+            <div class="task-table">
+                <!-- header -->
+                <div style="width: 100%; text-align: center; background: rgb(92, 55, 155); color: white; padding-top: 8px; padding-bottom: 8px;">
+                    <h1 style="display: inline;">مهماتي</h1>
+                    <button id="add-btn" style="float: right; margin-right: 10px; background: white;" class="circular">
+                        <span class="material-symbols-outlined">
+                        add
+                        </span>
+                    </button>
+                </div>
+                <!-- header// -->
+                <!-- TASKS -->
+                <div id="tasks" style="padding: 20px;">
+                    <!-- TASK -->
+                    <div class="task" style="justify-content: space-between; align-items: center;">
+                        <!-- task info -->
+                        <div style="flex:1">
+                            <H2>قراءة كتاب</H2>
+                            <div>
+                                <span>10/10/2026</span>
+                            </div>
+                        </div>
+                        <!-- //task info -->
+                        <!-- TASK ACTION  -->
+                        <div style="display:flex; justify-content:center; gap:10px;">
+                            <BUtton class="circular" style="background-color: red; color: white">
+                                <span class="material-symbols-outlined">
+                                delete
+                                </span>
+                            </BUtton>
+                            <BUtton class="circular" style="background-color: darkgreen; color: white">
+                                <span class="material-symbols-outlined">
+                                done
+                                </span>
+                            </BUtton>
+                            <BUtton class="circular" style="background-color: darkblue; color: white">
+                                <span class="material-symbols-outlined">
+                                edit
+                                </span>
+                            </BUtton>
+                        </div>
+                        <!-- //TASK ACTION -->
+
+                    </div>
+                    <!-- task// -->
+                </div>
+                <!-- //TASKS -->
+            </div>   
+            <!-- //tasks table -->  
+
+        </div>
+        <!-- center div// -->
+        
+
+    </div>
+    
+    
+</body>
+<script>
+    tasks = [
+        {
+            title: "قراءة كتاب",
+            date: "10/10/2026",
+            isDone: false
+        },
+        {
+            title: "ممارسة الرياضة",
+            date: "10/10/2026",
+            isDone: false
+        },
+        {
+            title: "الذهاب الى المدرسة",
+            date: "10/10/2026",
+            isDone: false
+        },
+    ]
+    function getTasksFromStorage(){
+        let retrevedTasks = JSON.parse(localStorage.getItem("tasks"));
+        tasks = retrevedTasks ?? [];
+    }
+    getTasksFromStorage();    
+    
+    function fillTasksOnThePage(){
+
+        document.getElementById("tasks").innerHTML = "";
+        let index = 0;
+        for (task of tasks){
+            let content = 
+            `
+                <div class="task ${task.isDone ? 'done' : ''}" style="justify-content: space-between; align-items: center;">
+                            <!-- task info -->
+                            <div style="flex:1">
+                                <H2>${task.title}</H2>
+                                <div>
+                                    <span>${task.date}</span>
+                                </div>
+                            </div>
+                            <!-- //task info -->
+                            <!-- TASK ACTION  -->
+                            <div style="display:flex; justify-content:center; gap:10px;">
+                                <BUtton onclick="deleteTask(${index})" class="circular" style="background-color: red; color: white">
+                                    <span class="material-symbols-outlined">
+                                    delete
+                                    </span>
+                                </BUtton>
+                                ${task.isDone ? `
+                                    <BUtton onclick="toggleTask(${index})" class="circular" style="background-color: red; color: white">
+                                    <span class="material-symbols-outlined">
+                                        cancel
+                                    </span>` 
+                                    :
+                                    `<BUtton onclick="toggleTask(${index})" class="circular" style="background-color: darkgreen; color: white">
+                                    <span class="material-symbols-outlined">
+                                        done
+                                    </span>`}
+                                
+                                </BUtton>
+                                <BUtton onclick="editTask(${index})" class="circular" style="background-color: darkblue; color: white">
+                                    <span class="material-symbols-outlined">
+                                    edit
+                                    </span>
+                                </BUtton>
+                            </div>
+                            <!-- //TASK ACTION -->
+
+                </div>
+            `;
+        document.getElementById("tasks").innerHTML += content;
+        index++;
+        }
+    }
+    fillTasksOnThePage();
+    document.getElementById("add-btn").addEventListener("click", function(){
+        let now = new Date();
+        let date = now.getDate() + "/" + (now.getMonth() + 1) + "/" + now.getFullYear();
+        let taskName = prompt("ادخل اسم المهمة");
+        let taskObject = {
+            title: taskName,
+            date: date,
+            isDone: false
+        };
+        tasks.push(taskObject);
+        saveTasksToStorage();
+        fillTasksOnThePage();
+    })
+
+    function deleteTask(index){
+        let task = tasks[index];
+        let isConfirm = confirm("هل انت متأكد من حذف ؟" + task.title);
+        if (isConfirm){
+            tasks.splice(index, 1);
+            saveTasksToStorage();
+            fillTasksOnThePage();
+        }
+    }
+    function editTask(index){
+        let task = tasks[index];
+        let newTitle = prompt("تعديل اسم المهمة", task.title);
+        if (newTitle !== null){
+            task.title = newTitle;
+            saveTasksToStorage();
+            fillTasksOnThePage();
+        }
+    }
+    function toggleTask(index){
+        let task = tasks[index];
+        task.isDone = !task.isDone;
+        saveTasksToStorage();
+        fillTasksOnThePage();
+    }
+    // ======= storage functions =======
+    function saveTasksToStorage(){
+        let tasksJSON = JSON.stringify(tasks);
+        localStorage.setItem("tasks", tasksJSON);
+    }
+</script>
+</html>
